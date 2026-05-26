@@ -1,0 +1,1759 @@
+ <!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hız Testi Merkezi   KERİM TOSUN</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #000000;
+            color: #e1e1e6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 10px;
+        }
+
+        /* Light Tema */
+        /* Tema değişikliği devre dışı */
+
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-width: 1200px;
+            background-color: #1a1a1e;
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5);
+            border: 1px solid #29292e;
+            overflow: hidden;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            border-bottom: 1px solid #29292e;
+            background: #0f0f12;
+        }
+
+        .header-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #8257e5;
+        }
+
+        .sound-toggle {
+            background: #202024;
+            border: 2px solid #29292e;
+            color: #a8a8b3;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.2s;
+        }
+
+        .sound-toggle:hover {
+            background: #8257e5;
+            color: #fff;
+        }
+
+        .content-wrapper {
+            display: flex;
+            flex: 1;
+            gap: 0;
+            min-height: 500px;
+        }
+
+        .test-section {
+            flex: 2;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            border-right: 1px solid #29292e;
+            min-width: 300px;
+        }
+
+        .menu-section {
+            flex: 1;
+            background-color: #121214;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            justify-content: flex-start;
+            min-width: 200px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .menu-btn {
+            background-color: #202024;
+            color: #a8a8b3;
+            border: 2px solid #29292e;
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.2s ease;
+            text-align: center;
+            white-space: nowrap;
+        }
+
+        .menu-btn:hover, .menu-btn.active {
+            background-color: #8257e5;
+            color: #fff;
+            border-color: #8257e5;
+            box-shadow: 0 0 15px rgba(130, 87, 229, 0.4);
+        }
+
+        .title {
+            font-size: 24px;
+            color: #fff;
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .stats {
+            font-size: 18px;
+            color: #a8a8b3;
+            background: #202024;
+            padding: 10px 20px;
+            border-radius: 20px;
+        }
+
+        .stats span {
+            color: #04d361;
+            font-weight: bold;
+        }
+
+        .action-box {
+            width: 100%;
+            min-height: 150px;
+            background-color: #202024;
+            border: 2px dashed #41414c;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            font-size: 18px;
+            color: #8d8d99;
+            cursor: pointer;
+            user-select: none;
+            transition: background 0.1s;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .action-box:active {
+            background-color: #29292e;
+        }
+
+        .reset-btn {
+            background-color: transparent;
+            color: #a8a8b3;
+            border: none;
+            cursor: pointer;
+            font-size: 14px;
+            text-decoration: underline;
+        }
+
+        .reset-btn:hover {
+            color: #fff;
+        }
+
+        .apm-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 300px;
+            aspect-ratio: 1;
+            margin: 0 auto;
+        }
+
+        .apm-box {
+            background: #29292e;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.1s ease, transform 0.05s ease;
+            aspect-ratio: 1;
+        }
+
+        .apm-box:active {
+            transform: scale(0.95);
+        }
+
+        .apm-box.active-target {
+            background: #2ed573 !important;
+            box-shadow: 0 0 20px rgba(46, 213, 115, 0.6);
+        }
+
+        .info-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #8257e5;
+            color: #fff;
+            border: none;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+        }
+
+        .info-btn:hover {
+            background: #9966ff;
+            box-shadow: 0 0 15px rgba(130, 87, 229, 0.6);
+            transform: scale(1.1);
+        }
+
+        .mode-button-group {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            width: 100%;
+        }
+
+        .info-btn-mini {
+            background: #8257e5;
+            color: #fff;
+            border: none;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .info-btn-mini:hover {
+            background: #9966ff;
+            box-shadow: 0 0 12px rgba(130, 87, 229, 0.6);
+            transform: scale(1.1);
+        }
+
+        .mode-button-group .menu-btn {
+            flex: 1;
+        }
+
+        .test-section {
+            position: relative;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #1a1a1e;
+            border: 2px solid #8257e5;
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            color: #e1e1e6;
+            box-shadow: 0 8px 32px rgba(130, 87, 229, 0.3);
+            animation: slideIn 0.3s ease;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: scale(0.9);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Yeni Animasyonlar */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                transform: translateY(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInLeft {
+            from {
+                transform: translateX(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        @keyframes glow {
+            0%, 100% {
+                box-shadow: 0 0 5px rgba(130, 87, 229, 0.3);
+            }
+            50% {
+                box-shadow: 0 0 20px rgba(130, 87, 229, 0.8);
+            }
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-20px);
+            }
+        }
+
+        /* Animasyon Sınıfları */
+        .animate-fade-in {
+            animation: fadeIn 0.6s ease-in;
+        }
+
+        .animate-slide-up {
+            animation: slideInUp 0.6s ease-out;
+        }
+
+        .animate-slide-down {
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        .animate-slide-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+
+        .animate-slide-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+
+        .animate-pulse {
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        .animate-glow {
+            animation: glow 2s ease-in-out infinite;
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-bounce {
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        /* Hafif Tıklama Animasyonu */
+        @keyframes lightClick {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(0.97);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .button-click {
+            animation: lightClick 0.2s ease-in-out;
+        }
+
+        /* Sayfa Yükleme Animasyonu */
+        .main-container {
+            animation: fadeIn 0.8s ease-in;
+        }
+
+        .header {
+            animation: slideInDown 0.6s ease-out;
+        }
+
+        .test-section {
+            animation: slideInLeft 0.6s ease-out 0.1s both;
+        }
+
+        .menu-section {
+            animation: slideInRight 0.6s ease-out 0.2s both;
+        }
+
+        /* Score Animasyonu */
+        .score-pop {
+            animation: scorePop 0.5s ease-out;
+        }
+
+        @keyframes scorePop {
+            0% {
+                transform: scale(0.8);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(1.2);
+                opacity: 0;
+            }
+        }
+
+        /* Reaksiyon Animasyonu */
+        .reaction-box-ready {
+            animation: reactionReady 0.4s ease-in-out infinite;
+        }
+
+        @keyframes reactionReady {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+        }
+
+        .modal-header {
+            font-size: 22px;
+            font-weight: bold;
+            color: #8257e5;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #8257e5;
+            font-size: 24px;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .modal-close:hover {
+            transform: scale(1.2);
+        }
+
+        .modal-text {
+            font-size: 14px;
+            line-height: 1.6;
+            color: #a8a8b3;
+        }
+
+        .typing-input {
+            width: 100%;
+            padding: 12px;
+            background: #202024;
+            border: 2px solid #29292e;
+            color: #e1e1e6;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 10px;
+            display: none;
+        }
+
+        .typing-input:focus {
+            outline: none;
+            border-color: #8257e5;
+            box-shadow: 0 0 10px rgba(130, 87, 229, 0.3);
+        }
+
+        .stats-panel {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 15px;
+            background: #202024;
+            border-radius: 8px;
+            font-size: 13px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #a0a0a2;
+            font-size: 11px;
+        }
+
+        .stat-value {
+            color: #2ed573;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .leaderboard {
+            margin-top: 15px;
+            padding: 15px;
+            background: #202024;
+            border-radius: 8px;
+            font-size: 12px;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-title {
+            color: #8257e5;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 13px;
+        }
+
+        .leaderboard-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            color: #a0a0a2;
+            border-bottom: 1px solid #29292e;
+        }
+
+        .leaderboard-item:last-child {
+            border-bottom: none;
+        }
+
+        .instagram-container {
+            text-align: center;
+            font-family: sans-serif;
+            padding: 15px;
+            background: transparent;
+        }
+
+        .instagram-link {
+            color: #ffffff;
+            text-decoration: none;
+            font-size: 16px;
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.2s;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .instagram-link:hover {
+            background: rgba(130, 87, 229, 0.1);
+            color: #8257e5;
+        }
+
+        .instagram-link img {
+            width: 32px;
+            height: 32px;
+            object-fit: contain;
+        }
+
+        @media (max-width: 480px) {
+            .instagram-container {
+                padding: 12px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+            }
+
+            .instagram-link {
+                font-size: 13px;
+                gap: 8px;
+                flex-direction: column;
+                padding: 10px;
+                justify-content: center;
+            }
+
+            .instagram-link img {
+                width: 28px;
+                height: 28px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                min-height: 100vh;
+                padding: 5px;
+            }
+
+            .main-container {
+                max-width: 100%;
+                border-radius: 12px;
+            }
+
+            .header {
+                padding: 12px 15px;
+                flex-wrap: wrap;
+                gap: 10px;
+            }
+
+            .header-title {
+                font-size: 16px;
+                flex: 1;
+                min-width: 200px;
+            }
+
+            .sound-toggle {
+                font-size: 12px;
+                padding: 6px 10px;
+            }
+
+            .content-wrapper {
+                flex-direction: column;
+                min-height: auto;
+                gap: 0;
+            }
+
+            .test-section {
+                border-right: none;
+                border-bottom: 1px solid #29292e;
+                padding: 15px;
+                flex: 1;
+                min-width: auto;
+            }
+
+            .title {
+                font-size: 18px;
+                margin: 10px 0;
+            }
+
+            .stats {
+                font-size: 14px;
+                padding: 8px 15px;
+            }
+
+            .action-box {
+                min-height: 100px;
+                font-size: 14px;
+                padding: 15px;
+                margin: 10px 0;
+            }
+
+            .reset-btn {
+                font-size: 12px;
+                margin: 10px 0;
+            }
+
+            .menu-section {
+                flex-direction: row;
+                flex-wrap: wrap;
+                max-height: none;
+                overflow-y: visible;
+                gap: 8px;
+                padding: 15px;
+                background-color: #121214;
+                border-top: 1px solid #29292e;
+                min-width: auto;
+            }
+
+            .menu-btn {
+                font-size: 12px;
+                padding: 8px 12px;
+                flex: 1;
+                min-width: 70px;
+            }
+
+            .apm-grid {
+                max-width: 100%;
+                width: 90vw;
+                max-width: 300px;
+            }
+
+            .stats-panel {
+                grid-template-columns: 1fr;
+                gap: 8px;
+                margin-top: 10px;
+                padding: 12px;
+                font-size: 12px;
+            }
+
+            .stat-value {
+                font-size: 14px;
+            }
+
+            .leaderboard {
+                max-height: 100px;
+                margin-top: 10px;
+                padding: 12px;
+                font-size: 11px;
+            }
+
+            .leaderboard-title {
+                font-size: 12px;
+            }
+
+            .modal-content {
+                padding: 20px;
+                width: 85%;
+                font-size: 13px;
+            }
+
+            .modal-header {
+                font-size: 18px;
+                margin-bottom: 12px;
+            }
+
+            .modal-text {
+                font-size: 13px;
+                line-height: 1.5;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-container {
+                border-radius: 8px;
+                box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+            }
+
+            .header {
+                padding: 10px 12px;
+            }
+
+            .header-title {
+                font-size: 14px;
+            }
+
+            .test-section {
+                padding: 12px;
+            }
+
+            .title {
+                font-size: 16px;
+                margin: 8px 0;
+            }
+
+            .stats {
+                font-size: 12px;
+                padding: 6px 12px;
+            }
+
+            .action-box {
+                min-height: 80px;
+                font-size: 12px;
+                padding: 12px;
+                margin: 8px 0;
+                gap: 5px;
+            }
+
+            .menu-section {
+                padding: 12px;
+                gap: 6px;
+            }
+
+            .menu-btn {
+                font-size: 11px;
+                padding: 6px 10px;
+            }
+
+            .apm-grid {
+                width: 85vw;
+                gap: 8px;
+            }
+
+            .apm-box {
+                border-radius: 6px;
+            }
+
+            .stats-panel {
+                grid-template-columns: 1fr;
+                padding: 10px;
+                font-size: 11px;
+                margin-top: 8px;
+                gap: 6px;
+            }
+
+            .stat-label {
+                font-size: 10px;
+            }
+
+            .stat-value {
+                font-size: 13px;
+            }
+
+            .leaderboard {
+                max-height: 80px;
+                padding: 10px;
+                margin-top: 8px;
+                font-size: 10px;
+            }
+
+            .reset-btn {
+                font-size: 11px;
+            }
+
+            .modal-content {
+                padding: 16px;
+                width: 90%;
+                font-size: 12px;
+            }
+
+            .modal-header {
+                font-size: 16px;
+                margin-bottom: 10px;
+            }
+
+            .modal-text {
+                font-size: 12px;
+                line-height: 1.4;
+            }
+
+            .info-btn-mini {
+                width: 26px;
+                height: 26px;
+                font-size: 13px;
+            }
+        }
+        
+    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+</head>
+<body>
+
+<div class="main-container">
+    <div class="header">
+        <div class="header-title">⚡ Hız Testi Merkezi KERİM TOSUN</div>
+        <div style="display: flex; gap: 10px;">
+            <button class="sound-toggle" id="soundToggle" onclick="toggleSound()">🔊 Ses Açık</button>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        <div class="test-section">
+            <button class="info-btn" onclick="showInfo()" title="Test hakkında bilgi">?</button>
+            <h2 class="title" id="testTitle">CPS (Tıklama) Testi</h2>
+            <div class="stats">Süre: <span id="timer">10</span>s | Skor: <span id="score">0</span></div>
+            
+            <div class="action-box" id="actionBox">
+                Başlamak için buraya TIKLAYIN!
+            </div>
+
+            <input type="text" class="typing-input" id="typingInput" placeholder="Yazıyı buraya yazın...">
+            <button class="reset-btn" onclick="resetGame()">Sıfırla / Yeniden Başlat</button>
+
+            <div class="stats-panel" id="statsPanel">
+                <div class="stat-item">
+                    <div class="stat-label">En İyi</div>
+                    <div class="stat-value" id="bestScore">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Ortalama</div>
+                    <div class="stat-value" id="avgScore">0</div>
+                </div>
+            </div>
+
+            <div class="leaderboard" id="leaderboard">
+                <div class="leaderboard-title">📊 Skor Geçmişi</div>
+                <div id="leaderboardList"></div>
+            </div>
+        </div>
+
+        <div class="menu-section">
+            <div class="mode-button-group">
+                <button class="info-btn-mini" onclick="showModeInfo('cps')" title="CPS hakkında bilgi">?</button>
+                <button class="menu-btn active" onclick="changeMode('cps')">🖱️ CPS</button>
+            </div>
+            <div class="mode-button-group">
+                <button class="info-btn-mini" onclick="showModeInfo('reaction')" title="Reaksiyon hakkında bilgi">?</button>
+                <button class="menu-btn" onclick="changeMode('reaction')">⚡ Reaksiyon</button>
+             </div>
+            <div class="mode-button-group">
+                <button class="info-btn-mini" onclick="showModeInfo('apm')" title="APM hakkında bilgi">?</button>
+                <button class="menu-btn" onclick="changeMode('apm')">🎛️ APM</button>
+            </div>
+             <div class="mode-button-group">
+                <button class="info-btn-mini" onclick="showModeInfo('space')" title="Space testi hakkında bilgi">?</button>
+                <button class="menu-btn" onclick="changeMode('space')">⌨ Space (pc)</button>
+            </div>
+             <div class="mode-button-group">
+                 <button class="info-btn-mini" onclick="showModeInfo('typing')" title="Yazı yazma hakkında bilgi">?</button>
+                 <button class="menu-btn" onclick="changeMode('typing')">⌨️ Writing (pc)</button>
+            </div>
+            <div class="instagram-container">
+                <a href="https://www.instagram.com/kerimtosun_33" target="_blank" class="instagram-link">
+                    <img src="https://upload.wikimedia.org/wikipedia/commons/9/95/Instagram_logo_2022.svg" alt="Instagram">
+                    <span>INSTAGRAM: @kerimtosun_33</span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="infoModal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <span id="modalTitle">Test Bilgisi</span>
+            <button class="modal-close" onclick="closeInfo()">&times;</button>
+        </div>
+        <div class="modal-text" id="modalText">
+            <!-- İçerik dinamik olarak doldurulacak -->
+        </div>
+    </div>
+</div>
+
+<script>
+    let soundEnabled = true;
+    const STORAGE_KEY = 'speedTestScores';
+    const SOUND_STORAGE_KEY = 'soundEnabled';
+    const modes = {
+        cps: { name: 'CPS', duration: 10 },
+        space: { name: 'Boşluk Tuşu', duration: 10 },
+        reaction: { name: 'Reaksiyon', duration: 0 },
+        apm: { name: 'APM', duration: 30 },
+        typing: { name: 'Yazı Yazma', duration: 60 }
+    };
+
+    let currentMode = 'cps';
+    let score = 0;
+    let timeLeft = 10;
+    let gameActive = false;
+    let timerInterval;
+
+    let reactionTimeout; 
+    let startTime;       
+    let reactionActive = false;
+
+    let apmTotalClicks = 0; 
+    let apmCorrectClicks = 0;
+    let lastApmBox = -1;
+
+    const sampleTexts = [
+        "hayvanları koruyun doğayı sevin",
+        "yazma becerisi her meslek için gerekli",
+        "gökyüzündeki yıldızları izlemek huzuz verir",
+        "spor yapmak sağlık için önemlidir",
+        "iyi bir programcı mantıksal düşünür",
+        "yeni bir dil örenmek zihin açar",
+        "internet hayatımızın bir parçası haline geldi",
+        "küçük mutluluklar hayatı daha yaşanabilir kılar",
+        "hayatta başarı için çalışkan olmak şart",
+        "en güzel manzara zirveye ulaştığında başlar",
+        "sabah kahvesi olmadan güne başlamak çok zor",
+        "pratik yapan her gün ilerler",
+        "kod yazmak bir sanattır",
+        "her yeni gün yeni bir başlangıçtır",
+        "hedef belirlemeden ilerleme olmaz",
+        "bilgisayar bu dönemin en önemli aracıdır",
+        "pazar kahvaltısının mutlulukla bir ilgisi olmalı",
+        "zamanla her şey kendi yolunu bulur",
+        "düşuncelerini hızlı yazabilmek avantaj",
+        "gülümsemek karşındaki insana verilecek en güzel hediyedir",
+        "yazı yazma hızı arttıkça verimlilik artar",
+        "yağmurlu günlerde kitap okumanın keyfi başkadır",
+        "başarı sadece çok çalısanların değil inananlarındır",
+        "teknoloji dünyası çok hızlı gelişiyor",
+        "hız testi tarayıcı üzerinde çalışır",
+        "hızlı yazan kazanır",
+        "dünyayı gezmek en büyük hayallerimden biridir",
+        "kitaplar insanın en sessiz ve sadık dostlarıdır",
+        "en güzel manzaralar zorlu yollardan sonra gelir",
+        "eğitim hayat boyu devam eden bir süreçtir",
+        "hayat paylaştıkça güzel bir yolculuğa dönüşür",
+        "doğru zamanda doğru yerde olmak büyük şans"
+    ];
+    let selectedText = "";
+
+    const testTitle = document.getElementById('testTitle');
+    const timerDisplay = document.getElementById('timer');
+    const scoreDisplay = document.getElementById('score');
+    const actionBox = document.getElementById('actionBox');
+    const typingInput = document.getElementById('typingInput');
+    const soundToggle = document.getElementById('soundToggle');
+    const statsPanel = document.getElementById('statsPanel');
+    const bestScoreDisplay = document.getElementById('bestScore');
+    const avgScoreDisplay = document.getElementById('avgScore');
+    const leaderboardList = document.getElementById('leaderboardList');
+
+    // Test bilgileri
+    const testInfos = {
+        cps: {
+            title: '🖱️ CPS (Tıklama) Testi',
+            description: 'verilen kutunun üzerine 10 saniye içinde mümkün olduğunca hızlı tıklayın. Amacınız saniye başına kaç tıklama yapacağınızı belirlemektir.'
+        },
+        space: {
+            title: '⌨ Boşluk Tuşu Testi',
+            description: 'BOŞLUK tuşuna 10 saniye içinde mümkün olduğunca hızlı basın. Amacınız saniye başına kaç kez basacağınızı belirlemektir.'
+        },
+        apm: {
+            title: '🎛️ APM (Hız) Testi',
+            description: 'Işığı alan yeşil kutulara 30 saniye içinde tıklayın. APM (Eylem/Dakika) hesaplanır..'
+        },
+        reaction: {
+            title: '⚡ Reaksiyon Süresi Testi',
+            description: 'Ekranı izleyin ve KIRMIZI renginden YEŞİL rengine değiştiğinde olabildiğince hızlı tıklayın. Milisaniye cinsinden tepki süreniz ölçülür..'
+        },
+        typing: {
+            title: '⌨️ Yazı Yazma Testi',
+            description: 'Verilen metni 60 saniye içinde mümkün olduğunca hızlı ve doğru şekilde yazın..'
+        }
+    };
+
+    function toggleSound() {
+        soundEnabled = !soundEnabled;
+        localStorage.setItem(SOUND_STORAGE_KEY, soundEnabled);
+        updateSoundButton();
+        console.log('Ses:', soundEnabled);
+    }
+
+    function updateSoundButton() {
+        soundToggle.textContent = soundEnabled ? '🔊 Ses Açık' : '🔇 Ses Kapalı';
+    }
+
+    function loadSoundState() {
+        const saved = localStorage.getItem(SOUND_STORAGE_KEY);
+        if (saved !== null) {
+            soundEnabled = saved === 'true';
+        }
+        updateSoundButton();
+    }
+
+    function playSound(frequency, duration, type = 'sine') {
+        if (!soundEnabled) return;
+        try {
+            const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            const oscillator = audioContext.createOscillator();
+            const gain = audioContext.createGain();
+            
+            oscillator.connect(gain);
+            gain.connect(audioContext.destination);
+            
+            oscillator.frequency.value = frequency;
+            oscillator.type = type;
+            
+            gain.gain.setValueAtTime(0.3, audioContext.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + duration / 1000);
+            
+            oscillator.start(audioContext.currentTime);
+            oscillator.stop(audioContext.currentTime + duration / 1000);
+        } catch (e) {}
+    }
+
+    function soundClick() { playSound(600, 80); }
+    function soundCorrect() { playSound(800, 150); }
+    function soundWrong() { playSound(300, 200, 'square'); }
+    function soundStart() { playSound(1000, 120); }
+
+    function saveScore(mode, score) {
+        try {
+            let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            if (!data[mode]) data[mode] = [];
+            data[mode].push({ score, date: new Date().toLocaleString() });
+            data[mode] = data[mode].slice(-20);
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+            console.log('Skor kaydedildi:', mode, score);
+            updateStats(mode);
+        } catch (e) {
+            console.error('Storage error:', e);
+        }
+    }
+
+    function getScores(mode) {
+        try {
+            let data = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+            console.log('Scores retrieved:', data);
+            return data[mode] || [];
+        } catch (e) {
+            console.error('Get scores error:', e);
+            return [];
+        }
+    }
+
+    function updateStats(mode) {
+        const scores = getScores(mode);
+        if (scores.length === 0) {
+            bestScoreDisplay.textContent = '0';
+            avgScoreDisplay.textContent = '0';
+            leaderboardList.innerHTML = '<div style="color: #8d8d99;">Henüz skor yok</div>';
+            return;
+        }
+
+        const values = scores.map(s => parseInt(s.score) || 0);
+        const best = (mode === 'reaction') ? Math.min(...values) : Math.max(...values);
+        const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+
+        bestScoreDisplay.textContent = best;
+        avgScoreDisplay.textContent = avg;
+
+        leaderboardList.innerHTML = values
+            .slice(-5)
+            .reverse()
+            .map((s, i) => `<div class="leaderboard-item"><span>#${i + 1}</span><span>${s}</span></div>`)
+            .join('');
+    }
+
+    function changeMode(mode) {
+        currentMode = mode;
+        document.querySelectorAll('.menu-btn').forEach(btn => btn.classList.remove('active'));
+        if (event && event.currentTarget) {
+            event.currentTarget.classList.add('active');
+        }
+        lastApmBox = -1;
+        resetGame(); 
+    }
+
+    window.addEventListener('keydown', function(event) {
+        if (event.code === 'Enter') {
+            event.preventDefault();
+            if (!gameActive) startGame();
+        }
+        if (event.code === 'Escape') {
+            event.preventDefault();
+            resetGame();
+        }
+
+        if (currentMode === 'space' && event.code === 'Space') {
+            event.preventDefault();
+            if (event.repeat) return;
+            if (!gameActive && timeLeft === 10) {
+                soundStart();
+                startGame();
+            }
+            if (gameActive) {
+                score++;
+                scoreDisplay.textContent = score;
+                soundClick();
+            }
+        }
+    });
+
+    actionBox.addEventListener('click', function() {
+        if (currentMode === 'cps') {
+            if (!gameActive && timeLeft === 10) {
+                soundStart();
+                startGame();
+            }
+            if (gameActive) {
+                score++;
+                scoreDisplay.textContent = score;
+                soundClick();
+            }
+        }
+        else if (currentMode === 'apm') {
+            if (!gameActive && timeLeft === 30) {
+                soundStart();
+                startGame();
+            }
+        }
+        else if (currentMode === 'reaction') {
+            if (!gameActive && !reactionActive) {
+                gameActive = true;
+                soundStart();
+                actionBox.innerHTML = "<span style='color: #ffffff; font-size: 24px; font-weight: bold;'>BEKLEYİN...</span>";
+                actionBox.style.background = "#ff4757";
+
+                let randomDelay = Math.floor(Math.random() * 3000) + 2000; 
+                
+                reactionTimeout = setTimeout(() => {
+                    actionBox.innerHTML = "<span style='color: #ffffff; font-size: 28px; font-weight: bold;'>ŞİMDİ TIKLA!</span>";
+                    actionBox.style.background = "#2ed573";
+                    startTime = window.performance.now(); 
+                    reactionActive = true; 
+                }, randomDelay);
+            } 
+            
+            else if (gameActive && !reactionActive) {
+                clearTimeout(reactionTimeout);
+                gameActive = false;
+                soundWrong();
+                actionBox.style.background = "#202024";
+                actionBox.innerHTML = "<span style='color:#ff4757; font-weight:bold;'>ÇOK ERKEN!</span><br>Yeşil yanmadan tıklamamalısın.<br><br>Yeniden başlamak için tıkla.";
+            } 
+            else if (gameActive && reactionActive) {
+                let endTime = window.performance.now();
+                let reactionTime = (endTime - startTime).toFixed(0);
+                
+                gameActive = false;
+                reactionActive = false;
+                soundCorrect();
+                score = reactionTime;
+
+                let comment = "Fena değil!";
+                if (reactionTime < 270) comment = "İnanılmaz refleksler! 🎯";
+                else if (reactionTime > 330) comment = "Biraz yavaş kaldın sanki? 🐢";
+
+                actionBox.style.background = "#202024";
+                actionBox.innerHTML = `
+                    <div style="font-size: 32px; font-weight: bold; color: #2ed573; margin-bottom: 10px;">${reactionTime} ms</div>
+                    <div style="font-size: 16px; color: #a0a0a2;">${comment}</div>
+                    <br><div style="font-size: 14px; color: #8257e5;">Yeniden denemek için tıkla.</div>
+                `;
+                saveScore(currentMode, score);
+            }
+        }
+    });
+
+    function startGame() {
+        gameActive = true;
+        clearInterval(timerInterval);
+        
+        if (currentMode === 'cps') actionBox.textContent = "TIKLA TIKLA TIKLA!";
+        if (currentMode === 'space') actionBox.textContent = "BOŞLUK TUŞUNA BAS!";
+        
+        if (currentMode === 'typing') {
+            actionBox.innerHTML = "Yazın!";
+            typingInput.style.display = "block";
+            typingInput.focus();
+            typingInput.value = '';
+            typedText = '';
+            typingErrors = 0;
+            nextTypingText();
+        }
+        
+        if (currentMode === 'apm') {
+            let gridHtml = '<div class="apm-grid" id="apmGrid">';
+            for (let i = 0; i < 9; i++) {
+                gridHtml += `<div class="apm-box" data-index="${i}"></div>`;
+            }
+            gridHtml += '</div>';
+            
+            actionBox.innerHTML = gridHtml;
+            actionBox.style.justifyContent = "center";
+            actionBox.style.alignItems = "center";
+            
+            setupApmEvents();
+            highlightRandomBox();
+        }
+
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            timerDisplay.textContent = timeLeft;
+
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                gameActive = false;
+                
+                let resultText = "";
+
+                if (currentMode === 'cps') {
+                    let speed = (score / 10).toFixed(2);
+                    resultText = `
+                        <div style="font-size: 28px; font-weight: bold; color: #ff4757; margin-bottom: 5px;">Süre Bitti!</div>
+                        <div>Toplam Tıklama: <b>${score}</b></div>
+                        <div>CPS: <b>${speed}</b></div>
+                    `;
+                    saveScore(currentMode, Math.round(score / 10));
+                } else if (currentMode === 'space') {
+                    let speed = (score / 10).toFixed(2);
+                    resultText = `
+                        <div style="font-size: 28px; font-weight: bold; color: #ff4757; margin-bottom: 5px;">Süre Bitti!</div>
+                        <div>Toplam Tuş: <b>${score}</b></div>
+                        <div>Hız: <b>${speed} Tuş/Sn</b></div>
+                    `;
+                    saveScore(currentMode, Math.round(score / 10));
+                } else if (currentMode === 'apm') {
+                    resultText = `
+                        <div style="font-size: 28px; font-weight: bold; color: #ff4757; margin-bottom: 5px;">Süre Bitti!</div>
+                        <div>Toplam Doğru Tıklamalar: <b>${score}</b></div>
+                        <div>APM: <b>${(score * 60 / 30).toFixed(0)}</b></div>
+                    `;
+                    saveScore(currentMode, Math.round(score * 60 / 30));
+                } else if (currentMode === 'typing') {
+                    let correctChars = 0;
+                    for (let i = 0; i < Math.min(typedText.length, selectedText.length); i++) {
+                        if (typedText[i] === selectedText[i]) correctChars++;
+                    }
+                    let accuracy = calculateAccuracy(correctChars, selectedText.length);
+                    let wpm = calculateWPM(correctChars, 60);
+                    resultText = `
+                        <div style="font-size: 32px; font-weight: bold; color: #2ed573; margin-bottom: 15px;">🏁 SONUÇ</div>
+                        <div style="font-size: 20px; margin-bottom: 10px;">
+                            <div>✓ Yazılan Cümleler: <b style="color: #2ed573;">${score}</b> cümle</div>
+                            <div>⚡ WPM (Kelime/Dakika): <b style="color: #2ed573;">${wpm}</b></div>
+                            <div>🎯 Doğruluk: <b style="color: ${accuracy >= 90 ? '#2ed573' : accuracy >= 70 ? '#ffcc44' : '#ff4757'};}">${accuracy}%</b></div>
+                        </div>
+                        <div style="font-size: 14px; color: #a8a8b3; margin-top: 15px;">
+                            Yeniden denemek için "Sıfırla / Yeniden Başlat" butonuna basın
+                        </div>
+                    `;
+                    typingInput.disabled = true;
+                    typingInput.style.opacity = '0.5';
+                    typingInput.style.cursor = 'not-allowed';
+                    saveScore(currentMode, wpm);
+                }
+                
+                actionBox.innerHTML = resultText;
+            }
+        }, 1000);
+    }
+
+    function nextText() {
+        let randomIndex = Math.floor(Math.random() * sampleTexts.length);
+        selectedText = sampleTexts[randomIndex];
+        actionBox.textContent = selectedText;
+    }
+
+    function resetGame() {
+        clearInterval(timerInterval);
+        gameActive = false;
+        score = 0;
+        scoreDisplay.textContent = score;
+        
+        // APM modunda apmCorrectClicks'i de sıfırla
+        apmCorrectClicks = 0;
+        apmTotalClicks = 0;
+
+        if (reactionTimeout) clearTimeout(reactionTimeout);
+        reactionActive = false;
+        lastApmBox = -1;
+        typingTestActive = false;
+        typedText = '';
+        typingErrors = 0;
+
+        if (typingInput) typingInput.style.display = "none";
+
+        const duration = modes[currentMode].duration;
+        timeLeft = duration;
+        timerDisplay.textContent = timeLeft;
+
+        if (currentMode === 'cps') {
+            testTitle.textContent = "CPS (Tıklama) Testi";
+            actionBox.innerHTML = "Başlamak için buraya TIKLAYIN!";
+            actionBox.style.background = "#202024";
+            actionBox.style.display = "flex";
+            timerDisplay.parentElement.style.visibility = "visible";
+        } else if (currentMode === 'space') {
+            testTitle.textContent = "Boşluk Tuşu Testi";
+            actionBox.innerHTML = "Başlamak için odaklanın ve <br><b>BOŞLUK (SPACE)</b> tuşuna basın!";
+            actionBox.style.background = "#202024";
+            actionBox.style.display = "flex";
+            timerDisplay.parentElement.style.visibility = "visible";
+        } else if (currentMode === 'reaction') {
+            testTitle.textContent = "Reaksiyon Süresi Testi";
+            actionBox.innerHTML = "Ekran <b>yeşil</b> olduğunda en hızlı şekilde TIKLAYIN!<br><br>Başlamak için buraya tıklayın.";
+            actionBox.style.background = "#202024";
+            timerDisplay.parentElement.style.visibility = "hidden";
+         } else if (currentMode === 'apm') {
+             testTitle.textContent = "APM (Hız) Testi";
+             actionBox.innerHTML = "Başlamak için buraya <br><span style='font-size:24px; font-weight:bold; color:#2ed573;'>TIKLAYIN!</span>";
+             actionBox.style.background = "#202024";
+             actionBox.style.display = "flex";
+             actionBox.style.justifyContent = "center";
+             actionBox.style.alignItems = "center";
+             timerDisplay.parentElement.style.visibility = "visible";
+         } else if (currentMode === 'typing') {
+             testTitle.textContent = "Yazı Yazma Testi";
+             actionBox.innerHTML = "Başlamak için  kutucuğa basın rastgele bir harfe basın!";
+             actionBox.style.background = "#202024";
+             actionBox.style.display = "flex";
+             typingInput.style.display = "block";
+             typingInput.disabled = false;
+             typingInput.style.opacity = '1';
+             typingInput.style.cursor = 'text';
+             typingInput.placeholder = "Yazıyı buraya yazın...";
+             typingInput.value = '';
+             typingTestActive = false;
+             typedText = '';
+             typingErrors = 0;
+             score = 0;
+             scoreDisplay.textContent = '0';
+             timerDisplay.parentElement.style.visibility = "visible";
+             selectedText = "";
+         }
+
+        updateStats(currentMode);
+    }
+
+    function setupApmEvents() {
+        const oldBoxes = document.querySelectorAll('.apm-box');
+        oldBoxes.forEach(box => {
+            const newBox = box.cloneNode(true);
+            box.parentNode.replaceChild(newBox, box);
+        });
+        
+        const apmBoxes = document.querySelectorAll('.apm-box');
+        apmBoxes.forEach(box => {
+            box.addEventListener('click', function() {
+                if (gameActive) {
+                    if (this.classList.contains('active-target')) {
+                        apmCorrectClicks++;
+                        score = apmCorrectClicks;
+                        scoreDisplay.textContent = score;
+                        soundCorrect();
+                        highlightRandomBox();
+                    } else {
+                        soundWrong();
+                        this.style.background = '#ff4757';
+                        setTimeout(() => {
+                            this.style.background = '#29292e';
+                        }, 200);
+                    }
+                }
+            });
+        });
+    }
+
+    function highlightRandomBox() {
+        const apmBoxes = document.querySelectorAll('.apm-box');
+        apmBoxes.forEach(box => box.classList.remove('active-target'));
+        
+        let randomBox;
+        let randomIndex;
+        
+        do {
+            randomIndex = Math.floor(Math.random() * 9);
+        } while (randomIndex === lastApmBox);
+        
+        lastApmBox = randomIndex;
+        randomBox = apmBoxes[randomIndex];
+        randomBox.classList.add('active-target');
+    }
+
+    // Bilgi modal fonksiyonları
+    function showInfo() {
+        const modal = document.getElementById('infoModal');
+        const info = testInfos[currentMode];
+        document.getElementById('modalTitle').textContent = info.title;
+        document.getElementById('modalText').textContent = info.description;
+        modal.classList.add('show');
+    }
+
+    function showModeInfo(mode) {
+        const modal = document.getElementById('infoModal');
+        const info = testInfos[mode];
+        document.getElementById('modalTitle').textContent = info.title;
+        document.getElementById('modalText').textContent = info.description;
+        modal.classList.add('show');
+    }
+
+    function closeInfo() {
+        const modal = document.getElementById('infoModal');
+        modal.classList.remove('show');
+    }
+
+    // Modal dışına tıklandığında kapat
+    document.getElementById('infoModal').addEventListener('click', function(e) {
+        if (e.target === this) {
+            closeInfo();
+        }
+    });
+
+    // Escape tuşu ile kapat
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeInfo();
+        }
+    });
+
+    // Animasyon Fonksiyonları
+    function addAnimation(element, animationClass) {
+        if (!element) return;
+        element.classList.remove(animationClass);
+        element.offsetHeight; // Force reflow
+        element.classList.add(animationClass);
+    }
+
+    function showScorePop(element) {
+        if (!element) return;
+        const scoreElement = element.querySelector('.stat-value') || element;
+        addAnimation(scoreElement, 'score-pop');
+    }
+
+    function animateReactionBox() {
+        if (!actionBox) return;
+        actionBox.classList.add('animate-glow');
+        setTimeout(() => {
+            actionBox.classList.remove('animate-glow');
+        }, 4000);
+    }
+
+    function triggerPulseAnimation(element) {
+        if (!element) return;
+        element.classList.add('animate-pulse');
+        setTimeout(() => {
+            element.classList.remove('animate-pulse');
+        }, 1500);
+    }
+
+    // Sayfa Yüklenişi Animasyonu
+    window.addEventListener('load', function() {
+        // Menu butonlarına animasyon ekle
+        const menuBtns = document.querySelectorAll('.menu-btn');
+        menuBtns.forEach((btn, index) => {
+            setTimeout(() => {
+                addAnimation(btn, 'animate-slide-up');
+            }, index * 50);
+        });
+
+        // İstatistik paneline animasyon
+        const statsPanel = document.getElementById('statsPanel');
+        if (statsPanel) {
+            setTimeout(() => {
+                addAnimation(statsPanel, 'animate-fade-in');
+            }, 300);
+        }
+
+        // Leaderboard'a animasyon
+        const leaderboard = document.getElementById('leaderboard');
+        if (leaderboard) {
+            setTimeout(() => {
+                addAnimation(leaderboard, 'animate-slide-up');
+            }, 400);
+        }
+    });
+
+    // Skor kaydedildiğinde animasyon
+    const originalSaveScore = saveScore;
+    saveScore = function(mode, score) {
+        originalSaveScore(mode, score);
+        const bestScoreDisplay = document.getElementById('bestScore');
+        if (bestScoreDisplay) {
+            showScorePop(bestScoreDisplay.parentElement);
+        }
+    };
+
+    // Action Box'a hover animasyonu
+    actionBox.addEventListener('mouseenter', function() {
+        if (!gameActive) {
+            this.style.transform = 'scale(1.02)';
+        }
+    });
+
+    actionBox.addEventListener('mouseleave', function() {
+        this.style.transform = 'scale(1)';
+    });
+
+    // Reaksiyon testi başladığında animasyon
+    const originalStartGame = startGame;
+    startGame = function() {
+        originalStartGame();
+        
+        if (currentMode === 'reaction') {
+            animateReactionBox();
+        }
+        
+        // Başlama animasyonu
+        addAnimation(testTitle, 'animate-pulse');
+    };
+
+    // Menu butonları kliğinde hafif tıklama animasyonu
+    document.querySelectorAll('.menu-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            addAnimation(this, 'button-click');
+        });
+    });
+
+    // Info butonları kliğinde hafif tıklama animasyonu
+    document.querySelectorAll('.info-btn, .info-btn-mini').forEach(btn => {
+        btn.addEventListener('click', function() {
+            addAnimation(this, 'button-click');
+        });
+    });
+
+    // Modal açılışı ve kapalışı animasyonu
+    const originalShowInfo = showInfo;
+    showInfo = function() {
+        originalShowInfo();
+        const modalContent = document.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.classList.add('animate-slide-up');
+        }
+    };
+
+    const originalShowModeInfo = showModeInfo;
+    showModeInfo = function(mode) {
+        originalShowModeInfo(mode);
+        const modalContent = document.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.classList.add('animate-slide-up');
+        }
+    };
+
+    const originalCloseInfo = closeInfo;
+    closeInfo = function() {
+        const modalContent = document.querySelector('.modal-content');
+        if (modalContent) {
+            modalContent.classList.remove('animate-slide-up');
+        }
+        setTimeout(() => {
+            originalCloseInfo();
+        }, 300);
+    };
+
+    // Reset butonuna hafif tıklama animasyonu
+    const resetBtn = document.querySelector('.reset-btn');
+    if (resetBtn) {
+        resetBtn.addEventListener('click', function() {
+            addAnimation(this, 'button-click');
+        });
+    }
+
+    // Leaderboard item animasyonu (geliştirilmiş updateStats)
+    const originalUpdateStats = updateStats;
+    updateStats = function(mode) {
+        originalUpdateStats(mode);
+        const items = document.querySelectorAll('.leaderboard-item');
+        items.forEach((item, index) => {
+            setTimeout(() => {
+                addAnimation(item, 'animate-slide-right');
+            }, index * 50);
+        });
+    };
+
+    // Score değiştiğinde animasyon
+    const originalScoreUpdate = function() {
+        const oldScoreDisplay = scoreDisplay;
+        const handler = function() {
+            if (oldScoreDisplay.textContent !== score.toString()) {
+                addAnimation(scoreDisplay, 'animate-bounce');
+            }
+        };
+        return handler;
+    }();
+
+    // Initialize
+    loadSoundState();
+    updateStats(currentMode);
+
+    // Yazı Yazma Testi Fonksiyonları
+    let typingTestActive = false;
+    let typedText = '';
+    let typingErrors = 0;
+
+    function nextTypingText() {
+        let randomIndex = Math.floor(Math.random() * sampleTexts.length);
+        selectedText = sampleTexts[randomIndex];
+        actionBox.innerHTML = selectedText;
+    }
+
+    function calculateWPM(charCount, timeInSeconds) {
+        const minutes = timeInSeconds / 60;
+        const words = charCount / 5;
+        return Math.round(words / minutes);
+    }
+
+    function calculateAccuracy(correctChars, totalChars) {
+        if (totalChars === 0) return 100;
+        return Math.round((correctChars / totalChars) * 100);
+    }
+
+    typingInput.addEventListener('input', function(e) {
+        if (!gameActive && !typingTestActive && currentMode === 'typing' && timeLeft === 60) {
+            soundStart();
+            startGame();
+            typingTestActive = true;
+        }
+        
+        if (typingTestActive && gameActive && currentMode === 'typing') {
+            typedText = typingInput.value;
+            soundClick();
+        }
+    });
+
+    typingInput.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter' && gameActive && currentMode === 'typing' && !typingInput.disabled) {
+            e.preventDefault();
+            
+            // Yazılan metni kontrol et
+            let correctChars = 0;
+            const minLength = Math.min(typedText.length, selectedText.length);
+            
+            for (let i = 0; i < minLength; i++) {
+                if (typedText[i] === selectedText[i]) {
+                    correctChars++;
+                }
+            }
+            
+            // Tamamen doğru mu?
+            if (typedText.trim() === selectedText.trim()) {
+                soundCorrect();
+                score++;
+                scoreDisplay.textContent = score;
+            } else {
+                soundWrong();
+            }
+            
+            // Yeni metni yükle
+            typingInput.value = '';
+            typedText = '';
+            nextTypingText();
+        }
+    });
+
+</script>
+
+</body>
+</html>
+
